@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Northwind Ops — Dashboard Demo by DevRankly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceff3; --bg-grad:#f4f6f9;
+  --surface:#ffffff; --surface-2:#f7f8fa; --surface-3:#eef1f5;
+  --border:#dde2ea; --border-strong:#c3cad6;
+  --text:#0b1220; --muted:#5b6b82; --muted-2:#8593a8;
+  --accent:#1a56db; --accent-hover:#1748b5; --accent-bg:#e8effc; --accent-ink:#ffffff;
+  --green:#067647; --green-bg:#e6f7ee; --amber:#b54708; --amber-bg:#fdf3e0; --red:#b42318; --red-bg:#fdecea; --violet:#6941c6; --violet-bg:#f1edfd;
+  --ink:#0b1220; --ink-hover:#1c2942;
+  --side-bg:#0d1526; --side-bg-2:#131f38; --side-text:#c6d0e0; --side-muted:#7e8da6; --side-active:#1a56db;
+  --shadow-sm:0 1px 2px rgba(11,18,32,.05);
+  --shadow:0 1px 2px rgba(11,18,32,.05),0 4px 16px -6px rgba(11,18,32,.10);
+  --shadow-lg:0 2px 4px rgba(11,18,32,.06),0 16px 40px -12px rgba(11,18,32,.22);
+  --ring:0 0 0 3px rgba(26,86,219,.28);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#080d17; --bg-grad:#0a111f;
+    --surface:#111a2b; --surface-2:#162136; --surface-3:#1b2a44;
+    --border:#22314d; --border-strong:#31456a;
+    --text:#eef2f8; --muted:#9aa9c0; --muted-2:#6d7f9a;
+    --accent:#6b9bff; --accent-hover:#8ab0ff; --accent-bg:#16294f; --accent-ink:#081226;
+    --green:#32d583; --green-bg:#07301f; --amber:#fdb022; --amber-bg:#38290a; --red:#f97066; --red-bg:#3a1512; --violet:#b692f6; --violet-bg:#271847;
+    --ink:#eef2f8; --ink-hover:#ffffff;
+    --side-bg:#060b14; --side-bg-2:#0b1424; --side-text:#c6d0e0; --side-muted:#71829c; --side-active:#1a56db;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px -6px rgba(0,0,0,.45);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.35),0 16px 40px -12px rgba(0,0,0,.6);
+    --ring:0 0 0 3px rgba(107,155,255,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,var(--bg-grad),var(--bg) 240px);color:var(--text);font-size:14px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;min-height:40px}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--accent);color:#fff}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:-.02em}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+/* ---------- Press / focus feedback (every control) ---------- */
+.btn,.seg button,.pager button,.nav a,.mobile-nav a,select,.icon-btn{
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .1s ease;
+}
+.btn:active,.seg button:active,.pager button:active,.icon-btn:active{transform:scale(.965)}
+.nav a:active,.mobile-nav a:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none}
+.btn.is-done{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Layout */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:252px;flex:0 0 252px;background:linear-gradient(180deg,var(--side-bg-2),var(--side-bg) 320px);color:var(--side-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand-row{display:flex;align-items:center;gap:11px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#2f6bf0,#1748b5);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;letter-spacing:-.03em;box-shadow:0 4px 12px -2px rgba(26,86,219,.55),inset 0 1px 0 rgba(255,255,255,.25)}
+.brand h1{font-size:15px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em;color:#fff}
+.brand p{margin:3px 0 0;font-size:12px;color:var(--side-muted);line-height:1.2}
+.concept{display:inline-flex;margin-top:12px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:rgba(107,155,255,.14);color:#a9c4ff;padding:5px 9px;border-radius:999px;border:1px solid rgba(107,155,255,.3)}
+.nav{padding:14px 12px;display:flex;flex-direction:column;gap:2px}
+.nav label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--side-muted);font-weight:700;padding:12px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--side-text);font-weight:500;position:relative}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:var(--side-active);color:#fff;font-weight:600;box-shadow:0 4px 12px -4px rgba(26,86,219,.6)}
+.nav a span.badge{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;color:#dbe4f2;font-variant-numeric:tabular-nums}
+.nav a.active span.badge{background:rgba(255,255,255,.2);color:#fff}
+.nav svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.side-foot{margin-top:auto;padding:16px 18px;border-top:1px solid rgba(255,255,255,.08)}
+.user{display:flex;gap:10px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:50%;background:#dbe7fd;color:#1748b5;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(23,72,181,.12)}
+.side-foot .avatar{background:linear-gradient(145deg,#3b78f5,#1a56db);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.user b{font-size:13px;display:block;line-height:1.25}
+.side-foot .user b{color:#fff}
+.user span{font-size:12px;color:var(--muted)}
+.side-foot .user span{color:var(--side-muted)}
+.side-note{margin:12px 0 0;color:var(--side-muted);font-size:12px;line-height:1.55}
+.main{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg-grad) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h2{margin:0;font-size:21px;letter-spacing:-.03em;line-height:1.1;font-weight:800}
+.topbar p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.search{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:0 12px;min-width:250px;box-shadow:var(--shadow-sm);transition:border-color .16s ease,box-shadow .16s ease}
+.search-box:focus-within{border-color:var(--accent);box-shadow:var(--ring)}
+.search-box svg{width:16px;height:16px;stroke:var(--muted-2);fill:none;stroke-width:2;stroke-linecap:round;flex:0 0 16px}
+.search-box input{border:0;outline:0;background:transparent;width:100%;color:var(--text);box-shadow:none!important}
+.search-box input::placeholder{color:var(--muted-2)}
+.btn{border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:0 15px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.btn:hover{border-color:var(--muted-2);background:var(--surface-2);box-shadow:var(--shadow)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{background:var(--ink);color:var(--bg-grad);border-color:var(--ink)}
+@media(prefers-color-scheme:dark){.btn-primary{color:#0b1220}}
+.btn-primary:hover{background:var(--ink-hover);border-color:var(--ink-hover);color:var(--bg-grad)}
+@media(prefers-color-scheme:dark){.btn-primary:hover{color:#0b1220}}
+.content{padding:22px 24px 30px;max-width:1280px;margin:0 auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--surface-3);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:0 15px;border-radius:999px;font-weight:600;color:var(--muted);min-height:34px}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(11,18,32,.14),0 0 0 1px var(--border)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters select{background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:0 10px;color:var(--text);font-weight:500;box-shadow:var(--shadow-sm);cursor:pointer}
+.filters select:hover{border-color:var(--muted-2)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpi{padding:17px 18px}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kpi label{font-size:13px;color:var(--muted);font-weight:500}
+.kpi .val{font-size:29px;line-height:1.05;font-weight:800;letter-spacing:-.04em;margin:9px 0 7px}
+.delta{font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px}
+.delta svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.delta.up{color:var(--green);background:var(--green-bg)} .delta.down{color:var(--red);background:var(--red-bg)}
+.kpi small{color:var(--muted);display:block;margin-top:7px;font-size:12px}
+.iconbox{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:0 0 38px}
+.iconbox svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.iconbox.blue{background:var(--accent-bg);color:var(--accent)}
+.iconbox.violet{background:var(--violet-bg);color:var(--violet)}
+.iconbox.green{background:var(--green-bg);color:var(--green)}
+.iconbox.amber{background:var(--amber-bg);color:var(--amber)}
+
+/* Grid */
+.grid2{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,.95fr);gap:14px;align-items:start}
+.grid2b{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,.95fr);gap:14px;align-items:start;margin-top:14px}
+.grid2>*,.grid2b>*{min-width:0}
+.card{min-width:0;overflow:hidden}
+.card-head{padding:17px 18px 10px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.card-head h3{margin:0;font-size:15px;letter-spacing:-.02em;font-weight:700}
+.card-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
+.chart-wrap{padding:2px 10px 8px}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.axis{font-size:11px;fill:var(--muted)}
+.gridline{stroke:var(--border);stroke-width:1}
+.chart-anim{animation:chartIn .45s ease both}
+@keyframes chartIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.channels{padding:8px 18px 16px;display:flex;flex-direction:column;gap:15px}
+.channel{display:grid;grid-template-columns:1fr auto;gap:5px 10px}
+.channel b{font-size:13px} .channel span{font-size:13px;font-weight:600}
+.bar{grid-column:1/-1;height:7px;background:var(--surface-3);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+.note{margin:0 18px 18px;padding:12px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.55}
+.note b{color:var(--text)}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-top:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:11px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:13px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr{transition:background-color .14s ease}
+tbody tr:hover{background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+.cust{display:flex;align-items:center;gap:10px}
+.cust .avatar{width:32px;height:32px;font-size:11px}
+.prod-name{color:var(--muted);font-size:12px;margin-top:1px}
+.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 6px}
+.pill.completed{color:var(--green);background:var(--green-bg)} .pill.processing{color:var(--accent);background:var(--accent-bg)} .pill.pending{color:var(--amber);background:var(--amber-bg)} .pill.refunded{color:var(--red);background:var(--red-bg)}
+.table-foot{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+.pager{display:flex;gap:6px}
+.pager button{min-height:36px;padding:0 13px}
+
+/* Lists */
+.list{padding:4px 0 8px}
+.rowitem{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);align-items:flex-start}
+.rowitem:last-child{border-bottom:0}
+.rowitem .avatar{flex:0 0 36px}
+.rowitem b{font-size:13px} .rowitem p{margin:1px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.rowitem time{margin-left:auto;font-size:12px;color:var(--muted-2);white-space:nowrap;padding-top:2px}
+.prod{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.prod:last-child{border-bottom:0}
+.prod b{font-size:13px} .prod p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.prod strong{font-size:13px;white-space:nowrap}
+.footer{max-width:1280px;margin:0 auto;padding:0 24px 24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.empty{padding:30px 16px;text-align:center;color:var(--muted)}
+.mobile-nav{display:none}
+
+/* New order dialog */
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));box-shadow:var(--shadow-lg)}
+dialog::backdrop{background:rgba(6,11,20,.55);backdrop-filter:blur(3px)}
+.dialog-head{padding:20px 22px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dialog-head h3{margin:0;font-size:17px;letter-spacing:-.02em}
+.dialog-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.icon-btn{width:36px;height:36px;min-height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--muted);display:grid;place-items:center;flex:0 0 36px}
+.icon-btn:hover{color:var(--text);background:var(--surface-2)}
+.icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+form.order-form{padding:16px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+.field input,.field select{width:100%;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:0 12px;color:var(--text);min-height:42px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+.field .err{display:none;color:var(--red);font-size:12px;margin-top:4px}
+.field.invalid input{border-color:var(--red)}
+.field.invalid .err{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+
+/* Toast */
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);background:var(--ink);color:var(--bg-grad);padding:11px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:60;max-width:calc(100vw - 32px);text-align:center;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px}
+@media(prefers-color-scheme:dark){#toast{color:#0b1220}}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast svg{width:15px;height:15px;stroke:var(--green);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 15px}
+@media(prefers-color-scheme:dark){#toast svg{stroke:#067647}}
+
+@media(max-width:980px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid2b{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .sidebar{display:none}
+  .mobile-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+  .mobile-nav a{padding:8px 13px;border-radius:999px;border:1px solid var(--border);font-weight:600;font-size:13px;min-height:36px;display:inline-flex;align-items:center;background:var(--surface)}
+  .mobile-nav a.active{background:var(--ink);color:var(--bg-grad);border-color:var(--ink)}
+  @media(prefers-color-scheme:dark){.mobile-nav a.active{color:#0b1220}}
+  .topbar{position:static;padding:14px 16px} .content{padding:16px} .search{margin-left:0;width:100%} .search-box{flex:1;min-width:0}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px} .kpi{padding:14px} .kpi .val{font-size:22px}
+  .toolbar{align-items:flex-start;flex-direction:column}
+  /* Orders table reflows into stacked rows — no sideways scrolling */
+  .table-wrap{overflow-x:visible}
+  table{min-width:0}
+  table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table,table tbody,table tr,table td{display:block;width:100%}
+  table tr{padding:12px 16px;border-bottom:1px solid var(--border)}
+  table tr:last-child{border-bottom:0}
+  table td{border-bottom:0;padding:3px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:right}
+  table td::before{content:attr(data-label);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:left}
+  table td.cell-order{justify-content:flex-start;text-align:left}
+  table td.cell-order::before{display:none}
+  table td.cell-customer{justify-content:flex-start;text-align:left}
+  table td.cell-customer::before{display:none}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <div class="brand-row"><div class="logo">N</div><div><h1>Northwind Ops</h1><p>SaaS admin dashboard</p></div></div>
+      <span class="concept">Concept Project &bull; DevRankly</span>
+    </div>
+    <nav class="nav" aria-label="Primary">
+      <label>General</label>
+      <a href="#overview" class="active" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+      <a href="#orders"><svg viewBox="0 0 24 24"><path d="M6 7h15l-1.5 9H7L5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Orders <span class="badge" id="navOrderCount">12</span></a>
+      <a href="#customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 15.3c2 .6 3.4 2.1 4 4.7"/></svg>Customers</a>
+      <a href="#products"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Products</a>
+      <label>Insights</label>
+      <a href="#revenue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Revenue</a>
+      <a href="#activity"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg>Activity</a>
+      <a href="#settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.07-.4.1-.8.1-1.2z"/></svg>Settings</a>
+    </nav>
+    <div class="side-foot"><div class="user"><div class="avatar">AR</div><div><b>Alex Rivera</b><span>Admin &bull; Pro plan</span></div></div><p class="side-note">Demo data only. Built to show layout, filtering, charts and tables working together.</p></div>
+  </aside>
+
+  <div class="main" id="overview">
+    <nav class="mobile-nav" aria-label="Mobile">
+      <a href="#overview" class="active" aria-current="page">Overview</a><a href="#orders">Orders</a><a href="#customers">Customers</a><a href="#revenue">Revenue</a><a href="#activity">Activity</a>
+    </nav>
+    <header class="topbar">
+      <div><h2>Good afternoon, Alex</h2><p>Tuesday, 8 Dec 2026 &bull; Here&rsquo;s what&rsquo;s happening across your store today.</p></div>
+      <div class="search">
+        <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="globalSearch" type="search" placeholder="Search orders, customers&hellip;" aria-label="Search orders and customers"></label>
+        <button class="btn" id="exportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span id="exportLabel">Export</span></button>
+        <button class="btn btn-primary" id="newOrderBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New order</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="toolbar">
+        <div class="seg" role="tablist" aria-label="Date range">
+          <button type="button" role="tab" aria-selected="false" data-period="7d">7 days</button>
+          <button type="button" role="tab" aria-selected="true" data-period="30d" class="active">30 days</button>
+          <button type="button" role="tab" aria-selected="false" data-period="12m">12 months</button>
+        </div>
+        <div class="filters">
+          <select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="Completed">Completed</option><option value="Processing">Processing</option><option value="Pending">Pending</option><option value="Refunded">Refunded</option></select>
+          <select id="channelFilter" aria-label="Filter by channel"><option value="all">All channels</option><option>Online Store</option><option>Marketplace</option><option>Retail</option><option>Wholesale</option></select>
+        </div>
+      </div>
+
+      <section class="kpis" aria-label="Key metrics">
+        <article class="card kpi"><div class="kpi-top"><label>Total revenue</label><span class="iconbox blue"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-8"/><path d="M14 7h6v6"/></svg></span></div><div class="val num" id="kpiRevenue">$48,290</div><span class="delta up" id="kpiRevenueDelta"></span><small id="kpiRevenueNote">From 1,284 orders in last 30 days</small></article>
+        <article class="card kpi"><div class="kpi-top"><label>Orders</label><span class="iconbox violet"><svg viewBox="0 0 24 24"><path d="M6 7h15l-1.6 9.5a2 2 0 0 1-2 1.5H8.7a2 2 0 0 1-2-1.6L5 3H2"/><circle cx="9" cy="21" r="1"/><circle cx="17" cy="21" r="1"/></svg></span></div><div class="val num" id="kpiOrders">1,284</div><span class="delta up" id="kpiOrdersDelta"></span><small>Avg. order value <span class="num" id="kpiAov">$38</span></small></article>
+        <article class="card kpi"><div class="kpi-top"><label>Active customers</label><span class="iconbox green"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 15.3c2 .6 3.4 2.1 4 4.7"/></svg></span></div><div class="val num" id="kpiCustomers">3,842</div><span class="delta up" id="kpiCustomersDelta"></span><small id="kpiCustomersNote">312 new in this period</small></article>
+        <article class="card kpi"><div class="kpi-top"><label>Conversion rate</label><span class="iconbox amber"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span></div><div class="val num" id="kpiConv">3.24%</div><span class="delta down" id="kpiConvDelta"></span><small id="kpiConvNote">39,600 sessions &rarr; 1,284 orders</small></article>
+      </section>
+
+      <section class="grid2" id="revenue">
+        <article class="card">
+          <div class="card-head"><div><h3>Revenue</h3><p id="chartSubtitle">Weekly revenue &mdash; last 30 days (4 weeks).</p></div><div class="legend"><span><i class="dot" style="background:#1a56db"></i>Revenue</span><span><i class="dot" style="background:#8593a8"></i>Orders (scaled)</span></div></div>
+          <div class="chart-wrap"><svg id="revenueChart" viewBox="0 0 720 280" role="img" aria-label="Revenue and orders line chart"></svg></div>
+          <div style="padding:0 18px 15px;display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px"><span>Peak: <b style="color:var(--text)" id="peakLabel">&mdash;</b></span><span>Low: <b style="color:var(--text)" id="lowLabel">&mdash;</b></span><span>Revenue axis starts at $0.</span></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h3>Sales by channel</h3><p>Share of revenue in selected period</p></div></div>
+          <div class="channels" id="channels"></div>
+          <p class="note"><b>What changed:</b> Marketplace grew fastest this period. Retail held steady while wholesale dipped on two large returns.</p>
+        </article>
+      </section>
+
+      <section class="grid2b">
+        <article class="card" id="orders">
+          <div class="card-head"><div><h3>Recent orders</h3><p id="orderCountText">Showing 5 of 12 orders &mdash; search and filters apply here.</p></div><button class="btn" type="button" id="clearFiltersBtn">Clear filters</button></div>
+          <div class="table-wrap"><table aria-label="Recent orders"><thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody id="ordersBody"></tbody></table><div class="empty" id="ordersEmpty" hidden>No orders match your search. Try a different name, order number, or clear filters.</div></div>
+          <div class="table-foot"><span id="tableMeta">Page 1 of 3</span><div class="pager"><button class="btn" type="button" id="prevPage">Previous</button><button class="btn" type="button" id="nextPage">Next</button></div></div>
+        </article>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <article class="card" id="products">
+            <div class="card-head"><div><h3>Top products</h3><p>By revenue &mdash; selected period</p></div></div>
+            <div id="topProducts"></div>
+          </article>
+          <article class="card" id="activity">
+            <div class="card-head"><div><h3>Recent activity</h3><p>Latest events in the workspace</p></div></div>
+            <div class="list" id="activityList"></div>
+          </article>
+          <article class="card" id="customers">
+            <div class="card-head"><div><h3>New customers</h3><p>Joined in the last 7 days</p></div></div>
+            <div class="list" id="customerList"></div>
+          </article>
+        </div>
+      </section>
+
+      <p style="margin:18px 2px 0;color:var(--muted);font-size:13px" id="settings">Need this for your business? This demo shows the core patterns DevRankly builds for clients: KPI cards from real totals, a chart with a zero baseline, searchable tables, status filters, and a layout that stacks cleanly on mobile.</p>
+    </main>
+    <footer class="footer"><span>Northwind Ops &mdash; Concept dashboard built by DevRankly. Demo data, no real customers.</span><span>Stack shown: Next.js &bull; TypeScript &bull; PostgreSQL pattern</span></footer>
+  </div>
+</div>
+
+<dialog id="orderDialog" aria-labelledby="orderDialogTitle">
+  <div class="dialog-head">
+    <div><h3 id="orderDialogTitle">New order</h3><p>Adds the order to the table below, at the top of page 1.</p></div>
+    <button class="icon-btn" type="button" id="dialogClose" aria-label="Close new order form"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <form class="order-form" id="orderForm" novalidate>
+    <div class="field" id="fCustomer"><label for="inCustomer">Customer name</label><input id="inCustomer" type="text" autocomplete="off" placeholder="e.g. Maya Chen"><span class="err">Please enter a customer name.</span></div>
+    <div class="field" id="fProduct"><label for="inProduct">Product</label><input id="inProduct" type="text" autocomplete="off" placeholder="e.g. Wireless Headphones"><span class="err">Please enter a product.</span></div>
+    <div class="form-row">
+      <div class="field"><label for="inChannel">Channel</label><select id="inChannel"><option>Online Store</option><option>Marketplace</option><option>Retail</option><option>Wholesale</option></select></div>
+      <div class="field" id="fAmount"><label for="inAmount">Total (USD)</label><input id="inAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 189"><span class="err">Enter an amount above 0.</span></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="dialogCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Add order</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="toastText"></span></div>
+
+<script>
+// Single source of truth for chart + KPIs. Deltas and customer counts are
+// stored per period so every figure on the page changes together.
+var PERIODS = {
+  "7d": { label:"last 7 days", customers:3412, newCustomers:96,
+    deltas:{ revenue:{dir:"up",text:"6.8%"}, orders:{dir:"up",text:"3.2%"}, customers:{dir:"up",text:"2.1%"}, conv:{dir:"down",text:"0.09 pts"} },
+    labels:["Tue 2","Wed 3","Thu 4","Fri 5","Sat 6","Sun 7","Mon 8"], revenue:[1240,1385,1190,1720,2140,1985,1640], orders:[38,42,36,51,64,59,48], sessions:[1180,1240,1090,1420,1680,1590,1380], channels:[{name:"Online Store",pct:46,color:"#1a56db"},{name:"Marketplace",pct:28,color:"#6941c6"},{name:"Retail",pct:17,color:"#067647"},{name:"Wholesale",pct:9,color:"#b54708"}] },
+  "30d": { label:"last 30 days", customers:3842, newCustomers:312,
+    deltas:{ revenue:{dir:"up",text:"12.4%"}, orders:{dir:"up",text:"8.1%"}, customers:{dir:"up",text:"4.6%"}, conv:{dir:"down",text:"0.18 pts"} },
+    labels:["Week 1","Week 2","Week 3","Week 4"], revenue:[11240,11860,12190,13000], orders:[298,312,328,346], sessions:[9200,9800,10100,10500], channels:[{name:"Online Store",pct:44,color:"#1a56db"},{name:"Marketplace",pct:31,color:"#6941c6"},{name:"Retail",pct:16,color:"#067647"},{name:"Wholesale",pct:9,color:"#b54708"}] },
+  "12m": { label:"last 12 months", customers:5208, newCustomers:1480,
+    deltas:{ revenue:{dir:"up",text:"21.7%"}, orders:{dir:"up",text:"14.5%"}, customers:{dir:"up",text:"18.2%"}, conv:{dir:"up",text:"0.31 pts"} },
+    labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], revenue:[28400,31200,29800,34100,36500,38200,39800,42100,40900,44300,48290,52100], orders:[842,891,865,942,1018,1084,1120,1186,1152,1210,1284,1392], sessions:[26200,27800,26900,29100,31400,33200,34600,36100,35200,37100,39600,42800], channels:[{name:"Online Store",pct:42,color:"#1a56db"},{name:"Marketplace",pct:33,color:"#6941c6"},{name:"Retail",pct:15,color:"#067647"},{name:"Wholesale",pct:10,color:"#b54708"}] }
+};
+var ORDERS = [
+  {id:"#10482",customer:"Maya Chen",initials:"MC",product:"Wireless Headphones",channel:"Online Store",date:"8 Dec 2026",amount:189,status:"Completed"},
+  {id:"#10481",customer:"Jordan Ellis",initials:"JE",product:"Standing Desk Frame",channel:"Marketplace",date:"8 Dec 2026",amount:429,status:"Processing"},
+  {id:"#10480",customer:"Priya Nair",initials:"PN",product:"Ceramic Dinner Set",channel:"Online Store",date:"7 Dec 2026",amount:124,status:"Completed"},
+  {id:"#10479",customer:"Samir Haddad",initials:"SH",product:"Trail Running Shoes",channel:"Retail",date:"7 Dec 2026",amount:148,status:"Completed"},
+  {id:"#10478",customer:"Elena Rossi",initials:"ER",product:"Linen Bedding Set",channel:"Online Store",date:"7 Dec 2026",amount:210,status:"Pending"},
+  {id:"#10477",customer:"David Kim",initials:"DK",product:"Mechanical Keyboard",channel:"Marketplace",date:"6 Dec 2026",amount:159,status:"Completed"},
+  {id:"#10476",customer:"Fatima Al-Sayed",initials:"FA",product:"Air Purifier Filter \u00d72",channel:"Wholesale",date:"6 Dec 2026",amount:86,status:"Processing"},
+  {id:"#10475",customer:"Tom Becker",initials:"TB",product:"Insulated Bottle 1L",channel:"Retail",date:"6 Dec 2026",amount:34,status:"Refunded"},
+  {id:"#10474",customer:"Lucia Gomez",initials:"LG",product:"Yoga Mat Pro",channel:"Online Store",date:"5 Dec 2026",amount:72,status:"Completed"},
+  {id:"#10473",customer:"Noah Williams",initials:"NW",product:"Desk Lamp \u2014 Matte",channel:"Marketplace",date:"5 Dec 2026",amount:64,status:"Completed"},
+  {id:"#10472",customer:"Aisha Bello",initials:"AB",product:"Canvas Tote Bundle",channel:"Online Store",date:"4 Dec 2026",amount:58,status:"Pending"},
+  {id:"#10471",customer:"Kenji Tanaka",initials:"KT",product:"Pour-Over Coffee Set",channel:"Retail",date:"4 Dec 2026",amount:97,status:"Completed"}
+];
+var PRODUCTS=[{name:"Wireless Headphones",meta:"92 sold \u2022 $189",rev:"$17,388"},{name:"Standing Desk Frame",meta:"28 sold \u2022 $429",rev:"$12,012"},{name:"Ceramic Dinner Set",meta:"74 sold \u2022 $124",rev:"$9,176"},{name:"Trail Running Shoes",meta:"52 sold \u2022 $148",rev:"$7,696"}];
+var ACTIVITY=[{who:"Maya Chen",text:"placed order #10482 \u2014 $189",time:"12m"},{who:"System",text:"Inventory alert: Desk Lamp \u2014 Matte is low (8 left)",time:"38m"},{who:"Jordan Ellis",text:"order #10481 moved to Processing",time:"1h"},{who:"Priya Nair",text:"left a 5-star review on Ceramic Dinner Set",time:"2h"}];
+var CUSTOMERS=[{name:"Maya Chen",meta:"m.chen@example.com \u2022 Online Store",initials:"MC",time:"Today"},{name:"Jordan Ellis",meta:"j.ellis@example.com \u2022 Marketplace",initials:"JE",time:"Today"},{name:"Elena Rossi",meta:"e.rossi@example.com \u2022 Online Store",initials:"ER",time:"Yesterday"}];
+
+var state={period:"30d",page:1,pageSize:5,query:"",status:"all",channel:"all"};
+var nextOrderNum=10483;
+function fmt(n){return n.toLocaleString("en-US")}
+function money(n){return "$"+fmt(Math.round(n))}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function initials(name){return name.trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()}
+
+var ARROW_UP='<svg viewBox="0 0 24 24"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>';
+var ARROW_DOWN='<svg viewBox="0 0 24 24"><path d="M12 5v14m0 0l6-6m-6 6l-6-6"/></svg>';
+function setDelta(id,d){
+  var el=document.getElementById(id);
+  el.className="delta "+d.dir;
+  el.innerHTML=(d.dir==="up"?ARROW_UP:ARROW_DOWN)+esc(d.text)+" vs prior";
+}
+
+function renderKPIs(){
+  var d=PERIODS[state.period];
+  var rev=sum(d.revenue), ord=sum(d.orders), sess=sum(d.sessions);
+  document.getElementById("kpiRevenue").textContent=money(rev);
+  document.getElementById("kpiOrders").textContent=fmt(ord);
+  document.getElementById("kpiAov").textContent=money(rev/Math.max(1,ord));
+  document.getElementById("kpiRevenueNote").textContent="From "+fmt(ord)+" orders in "+d.label;
+  var conv=ord/Math.max(1,sess)*100;
+  document.getElementById("kpiConv").textContent=conv.toFixed(2)+"%";
+  document.getElementById("kpiConvNote").textContent=fmt(sess)+" sessions \u2192 "+fmt(ord)+" orders";
+  document.getElementById("kpiCustomers").textContent=fmt(d.customers);
+  document.getElementById("kpiCustomersNote").textContent=fmt(d.newCustomers)+" new in this period";
+  setDelta("kpiRevenueDelta",d.deltas.revenue);
+  setDelta("kpiOrdersDelta",d.deltas.orders);
+  setDelta("kpiCustomersDelta",d.deltas.customers);
+  setDelta("kpiConvDelta",d.deltas.conv);
+  document.getElementById("chartSubtitle").textContent=(state.period==="12m"?"Monthly revenue \u2014 last 12 months.":state.period==="7d"?"Daily revenue \u2014 last 7 days.":"Weekly revenue \u2014 last 30 days (4 weeks).");
+  var maxI=0,minI=0; d.revenue.forEach(function(v,i){if(v>d.revenue[maxI])maxI=i; if(v<d.revenue[minI])minI=i});
+  document.getElementById("peakLabel").textContent=d.labels[maxI]+" \u2014 "+money(d.revenue[maxI]);
+  document.getElementById("lowLabel").textContent=d.labels[minI]+" \u2014 "+money(d.revenue[minI]);
+  document.getElementById("channels").innerHTML=d.channels.map(function(c){var amt=rev*c.pct/100; return '<div class="channel"><b>'+esc(c.name)+'</b><span class="num">'+money(amt)+' \u00b7 '+c.pct+'%</span><div class="bar"><i style="width:'+c.pct+'%;background:'+c.color+'"></i></div></div>'}).join("");
+}
+
+function renderChart(){
+  var d=PERIODS[state.period];
+  var svg=document.getElementById("revenueChart");
+  var W=720,H=280,padL=52,padR=16,padT=14,padB=34,plotW=W-padL-padR,plotH=H-padT-padB;
+  var maxRev=Math.max.apply(null,d.revenue); var step=maxRev<=2500?500:5000; var yMax=Math.ceil(maxRev/step)*step; if(yMax===maxRev) yMax+=step;
+  // Orders line scaled onto the same plot so the legend's second series is real:
+  // the largest orders value sits at 82% of the largest revenue value.
+  var maxOrd=Math.max.apply(null,d.orders);
+  function x(i){return padL+(d.revenue.length===1?plotW/2:i*(plotW/(d.revenue.length-1)))}
+  function y(v){return padT+plotH-(v/yMax)*plotH}
+  function yo(o){return y(o/maxOrd*maxRev*0.82)}
+  var ticks=[0,0.25,0.5,0.75,1].map(function(f){return Math.round(yMax*f)});
+  var grid=ticks.map(function(t){return '<line class="gridline" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text class="axis" x="'+(padL-8)+'" y="'+(y(t)+4)+'" text-anchor="end">$'+(t>=1000?(t/1000)+"k":t)+'</text>'}).join("");
+  var pts=d.revenue.map(function(v,i){return x(i)+","+y(v)}).join(" ");
+  var area=padL+","+(padT+plotH)+" "+pts+" "+(W-padR)+","+(padT+plotH);
+  var opts=d.orders.map(function(v,i){return x(i)+","+yo(v)}).join(" ");
+  var dots=d.revenue.map(function(v,i){return '<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="#1a56db" stroke="var(--surface)" stroke-width="2"><title>'+esc(d.labels[i])+": "+money(v)+" revenue</title></circle>"}).join("");
+  var odots=d.orders.map(function(v,i){return '<circle cx="'+x(i)+'" cy="'+yo(v)+'" r="3" fill="#8593a8" stroke="var(--surface)" stroke-width="1.5"><title>'+esc(d.labels[i])+": "+fmt(v)+" orders</title></circle>"}).join("");
+  var xlabels=d.labels.map(function(l,i){return '<text class="axis" x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(l)+'</text>'}).join("");
+  svg.innerHTML='<g class="chart-anim"><polygon points="'+area+'" fill="#1a56db" opacity="0.07"/><polyline points="'+opts+'" fill="none" stroke="#8593a8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="'+pts+'" fill="none" stroke="#1a56db" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+grid+odots+dots+xlabels+'</g>';
+}
+
+function filteredOrders(){
+  var q=state.query.trim().toLowerCase();
+  return ORDERS.filter(function(o){
+    var okQ=!q || (o.id+" "+o.customer+" "+o.product+" "+o.channel).toLowerCase().indexOf(q)>-1;
+    var okS=state.status==="all"||o.status===state.status;
+    var okC=state.channel==="all"||o.channel===state.channel;
+    return okQ&&okS&&okC;
+  });
+}
+function renderOrders(){
+  var list=filteredOrders();
+  var pages=Math.max(1,Math.ceil(list.length/state.pageSize));
+  if(state.page>pages) state.page=pages;
+  var start=(state.page-1)*state.pageSize;
+  var slice=list.slice(start,start+state.pageSize);
+  var body=document.getElementById("ordersBody");
+  body.innerHTML=slice.map(function(o){return '<tr><td class="cell-order" data-label="Order"><span class="mono">'+esc(o.id)+'</span><div class="prod-name">'+esc(o.product)+'</div></td><td class="cell-customer" data-label="Customer"><div class="cust"><span class="avatar">'+esc(o.initials)+'</span><b style="font-size:13px">'+esc(o.customer)+'</b></div></td><td data-label="Channel">'+esc(o.channel)+'</td><td data-label="Date" style="white-space:nowrap">'+esc(o.date)+'</td><td data-label="Total"><b class="num">'+money(o.amount)+'</b></td><td data-label="Status"><span class="pill '+o.status.toLowerCase()+'">'+esc(o.status)+'</span></td></tr>'}).join("");
+  document.getElementById("ordersEmpty").hidden=list.length!==0;
+  document.getElementById("orderCountText").textContent="Showing "+slice.length+" of "+list.length+" orders \u2014 search and filters apply here.";
+  document.getElementById("tableMeta").textContent="Page "+state.page+" of "+pages+" \u2022 "+list.length+" result"+(list.length===1?"":"s");
+  document.getElementById("navOrderCount").textContent=ORDERS.length;
+  var prev=document.getElementById("prevPage"), next=document.getElementById("nextPage");
+  prev.disabled=state.page<=1; next.disabled=state.page>=pages;
+}
+function renderLists(){
+  document.getElementById("topProducts").innerHTML=PRODUCTS.map(function(p){return '<div class="prod"><div><b>'+esc(p.name)+'</b><p>'+esc(p.meta)+'</p></div><strong class="num">'+esc(p.rev)+'</strong></div>'}).join("");
+  document.getElementById("activityList").innerHTML=ACTIVITY.map(function(a){return '<div class="rowitem"><div class="avatar">'+esc(initials(a.who))+'</div><div><b>'+esc(a.who)+'</b><p>'+esc(a.text)+'</p></div><time>'+esc(a.time)+' ago</time></div>'}).join("");
+  document.getElementById("customerList").innerHTML=CUSTOMERS.map(function(c){return '<div class="rowitem"><div class="avatar">'+esc(c.initials)+'</div><div><b>'+esc(c.name)+'</b><p>'+esc(c.meta)+'</p></div><time>'+esc(c.time)+'</time></div>'}).join("");
+}
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast");
+  document.getElementById("toastText").textContent=msg;
+  t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+}
+function renderAll(){renderKPIs();renderChart();renderOrders()}
+
+/* Period switch — active tab and aria-selected move with the click */
+document.querySelectorAll("[data-period]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll("[data-period]").forEach(function(b){b.classList.remove("active");b.setAttribute("aria-selected","false")});
+    btn.classList.add("active"); btn.setAttribute("aria-selected","true");
+    state.period=btn.getAttribute("data-period"); state.page=1; renderAll();
+  });
+});
+
+/* Sidebar + mobile nav — the clicked section becomes the active one */
+function wireNav(selector){
+  var links=document.querySelectorAll(selector+" a");
+  links.forEach(function(a){
+    a.addEventListener("click",function(){
+      links.forEach(function(l){l.classList.remove("active");l.removeAttribute("aria-current")});
+      a.classList.add("active"); a.setAttribute("aria-current","page");
+      document.querySelectorAll(".nav a, .mobile-nav a").forEach(function(l){
+        if(l.getAttribute("href")===a.getAttribute("href")){l.classList.add("active")}else{l.classList.remove("active")}
+      });
+    });
+  });
+}
+wireNav(".nav"); wireNav(".mobile-nav");
+
+document.getElementById("globalSearch").addEventListener("input",function(e){state.query=e.target.value;state.page=1;renderOrders()});
+document.getElementById("statusFilter").addEventListener("change",function(e){state.status=e.target.value;state.page=1;renderOrders()});
+document.getElementById("channelFilter").addEventListener("change",function(e){state.channel=e.target.value;state.page=1;renderOrders()});
+document.getElementById("clearFiltersBtn").addEventListener("click",function(){state.query="";state.status="all";state.channel="all";state.page=1;document.getElementById("globalSearch").value="";document.getElementById("statusFilter").value="all";document.getElementById("channelFilter").value="all";renderOrders();toast("Filters cleared \u2014 showing all orders")});
+document.getElementById("prevPage").addEventListener("click",function(){if(state.page>1){state.page--;renderOrders()}});
+document.getElementById("nextPage").addEventListener("click",function(){var pages=Math.max(1,Math.ceil(filteredOrders().length/state.pageSize));if(state.page<pages){state.page++;renderOrders()}});
+
+document.getElementById("exportBtn").addEventListener("click",function(){
+  var btn=this, label=document.getElementById("exportLabel");
+  var rows=[["Order","Customer","Product","Channel","Date","Total","Status"]].concat(filteredOrders().map(function(o){return[o.id,o.customer,o.product,o.channel,o.date,o.amount,o.status]}));
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var blob=new Blob([csv],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="orders-export.csv";a.click();URL.revokeObjectURL(a.href);
+  btn.classList.add("is-done"); label.textContent="Exported";
+  setTimeout(function(){btn.classList.remove("is-done");label.textContent="Export"},1600);
+  toast("Export downloaded \u2014 "+filteredOrders().length+" orders");
+});
+
+/* New order — a working form that adds the order to the table */
+var dialog=document.getElementById("orderDialog");
+var orderForm=document.getElementById("orderForm");
+document.getElementById("newOrderBtn").addEventListener("click",function(){
+  if(typeof dialog.showModal==="function"){dialog.showModal()}else{dialog.setAttribute("open","")}
+  document.getElementById("inCustomer").focus();
+});
+function closeDialog(){if(typeof dialog.close==="function"){dialog.close()}else{dialog.removeAttribute("open")}}
+document.getElementById("dialogClose").addEventListener("click",closeDialog);
+document.getElementById("dialogCancel").addEventListener("click",closeDialog);
+dialog.addEventListener("click",function(e){if(e.target===dialog) closeDialog()});
+orderForm.addEventListener("submit",function(e){
+  e.preventDefault();
+  var customer=document.getElementById("inCustomer").value.trim();
+  var product=document.getElementById("inProduct").value.trim();
+  var channel=document.getElementById("inChannel").value;
+  var amount=parseFloat(document.getElementById("inAmount").value);
+  var ok=true;
+  document.getElementById("fCustomer").classList.toggle("invalid",!customer); if(!customer) ok=false;
+  document.getElementById("fProduct").classList.toggle("invalid",!product); if(!product) ok=false;
+  var badAmount=!(amount>0);
+  document.getElementById("fAmount").classList.toggle("invalid",badAmount); if(badAmount) ok=false;
+  if(!ok) return;
+  var id="#"+(nextOrderNum++);
+  ORDERS.unshift({id:id,customer:customer,initials:initials(customer),product:product,channel:channel,date:"8 Dec 2026",amount:Math.round(amount),status:"Pending"});
+  ACTIVITY.unshift({who:customer,text:"placed order "+id+" \u2014 "+money(amount),time:"now"});
+  state.query=""; state.status="all"; state.channel="all"; state.page=1;
+  document.getElementById("globalSearch").value=""; document.getElementById("statusFilter").value="all"; document.getElementById("channelFilter").value="all";
+  orderForm.reset();
+  closeDialog();
+  renderOrders(); renderLists();
+  toast("Order "+id+" added \u2014 see it at the top of the table");
+  document.getElementById("orders").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+renderLists(); renderAll();
+</script>
+</body>
+</html>

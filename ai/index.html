@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sage — AI Assistant Demo | DevRankly Concept Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f3ec; --surface:#fffdf7; --surface2:#efe9db; --surface3:#e8dfcc;
+  --ink:#171c19; --muted:#657066; --line:#ddd2bc; --line2:#cbbfa3;
+  --green:#1c3a2c; --green2:#255040; --green-light:#e6efe8;
+  --brass:#9a7b3f; --brass-bg:#f3e9d1; --accent:#c96f2e;
+  --shadow:0 1px 0 rgba(0,0,0,.04),0 16px 40px rgba(28,42,34,.09);
+  --radius:20px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--paper:#101512;--surface:#1a211d;--surface2:#232d27;--surface3:#2b3730;--ink:#ece8db;--muted:#a8b2a9;--line:#334138;--line2:#425448;--green:#9fd0b2;--green-light:#1e3328;--brass:#d6b978;--brass-bg:#2e2a1e;--shadow:0 16px 40px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,textarea,select{font:inherit}
+button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb, var(--brass) 55%, transparent);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px 56px;overflow-x:clip}
+a{color:inherit}
+/* top meta */
+.topmeta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0 0;font-size:13px;font-weight:700}
+.topmeta span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#1a9e5c;display:inline-block;box-shadow:0 0 0 4px rgba(26,158,92,.15)}
+.badge{font-size:11px;letter-spacing:.09em;text-transform:uppercase;background:var(--green);color:#fff;padding:6px 10px;border-radius:999px}
+@media(prefers-color-scheme:dark){.badge{background:#2f5c46}}
+/* hero */
+.hero{padding:28px 0 22px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h1{font-family:"Fraunces",Georgia,serif;font-size:clamp(38px,6vw,64px);line-height:.95;letter-spacing:-.03em;margin:0 0 14px}
+.hero h1 em{color:var(--brass);font-style:italic;font-weight:600}
+.hero p{color:var(--muted);font-size:18px;line-height:1.55;margin:0;max-width:56ch}
+.hero-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.hero-card h3{margin:0 0 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.hero-card ul{margin:0;padding:0;list-style:none}
+.hero-card li{margin:5px 0}
+.tryask{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:7px 8px;color:var(--muted);font-size:14.5px;line-height:1.45;min-height:0;transition:background .12s,color .12s,transform .08s}
+.tryask::before{content:"→";font-weight:800;color:var(--brass);flex-shrink:0}
+.tryask:hover{background:var(--surface2);color:var(--ink)}
+.tryask:active,.tryask.pressed{transform:scale(.98);background:var(--green);color:#fff}
+.tryask:active::before,.tryask.pressed::before{color:#fff}
+/* app shell */
+.app{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:320px 1fr;min-height:680px}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+/* sidebar */
+.sidebar{background:#14231b;color:#e8efe9;display:flex;flex-direction:column}
+@media(prefers-color-scheme:dark){.sidebar{background:#0f1a13}}
+.side-head{padding:20px 20px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side-head .assistant{display:flex;gap:12px;align-items:center}
+.avatar{width:48px;height:48px;border-radius:14px;background:#f3e9d1;color:#1c3a2c;display:grid;place-items:center;font-family:"Fraunces",serif;font-weight:700;font-size:22px;flex-shrink:0}
+.side-head h2{margin:0;font-size:18px;line-height:1.1}
+.side-head p{margin:2px 0 0;font-size:13px;color:#b9c6bb}
+.side-section{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.side-section h4{margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9db3a2}
+.searchbox{display:flex;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px}
+.searchbox input{flex:1;background:transparent;border:0;color:#fff;padding:9px 10px;outline:none;min-width:0}
+.searchbox input::placeholder{color:#9db3a2}
+.doc{width:100%;text-align:left;background:transparent;border:1px solid rgba(255,255,255,.1);color:#e8efe9;border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:.15s}
+.doc:hover{background:rgba(255,255,255,.06)}
+.doc:active,.doc.pressed{transform:scale(.98)}
+.doc.active{border-color:#d6b978;background:rgba(214,185,120,.14)}
+.doc b{font-size:14px;display:block;line-height:1.3}
+.doc span{font-size:12.5px;color:#b9c6bb;display:block;line-height:1.4}
+.doc-icon{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center;flex-shrink:0;font-size:15px}
+.usage{padding:16px 20px;margin-top:auto}
+.usage-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.bar{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:#e9c46a;border-radius:999px;transition:width .4s}
+.usage p{font-size:12.5px;color:#b9c6bb;margin:0}
+/* chat */
+.chat{display:flex;flex-direction:column;min-width:0;background:var(--surface)}
+.chat-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chat-head h3{margin:0;font-size:16px}
+.chat-head p{margin:0;font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface2);padding:6px 10px;border-radius:999px}
+.messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;max-height:520px;min-height:380px;background:radial-gradient(600px 200px at 20% 0%, color-mix(in srgb, var(--brass-bg) 45%, transparent), transparent)}
+@media(max-width:640px){.messages{max-height:480px;padding:16px}}
+.msg{display:flex;gap:10px;max-width:88%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:13px;font-weight:800}
+.msg.ai .msg-avatar{background:var(--green);color:#fff}
+@media(prefers-color-scheme:dark){.msg.ai .msg-avatar{background:#2f5c46}}
+.msg.user .msg-avatar{background:var(--brass-bg);color:var(--brass);border:1px solid var(--line)}
+.bubble{padding:13px 15px;border-radius:16px;font-size:15px;line-height:1.6}
+.msg.ai .bubble{background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.user .bubble{background:var(--green);color:#fff;border-bottom-right-radius:4px}
+@media(prefers-color-scheme:dark){.msg.user .bubble{background:#2f5c46}}
+.bubble p{margin:0 0 8px}.bubble p:last-child{margin:0}
+.bubble ul{margin:6px 0 0;padding-left:18px}
+.source{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.conf{font-weight:800;color:#177245}
+.typing{display:inline-flex;gap:5px;padding:6px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+/* suggestions */
+.suggest{padding:0 20px 12px}
+.suggest-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 13px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;text-align:left}
+.chip:hover{border-color:var(--green)}
+.chip:active,.chip.pressed{transform:scale(.96);background:var(--green);color:#fff;border-color:var(--green)}
+.chip.selected{background:var(--green);color:#fff;border-color:var(--green)}
+/* quick actions */
+.quick{padding:12px 20px 0;display:flex;gap:8px;flex-wrap:wrap}
+.quick button{border:1px dashed var(--line2);background:transparent;color:var(--ink);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .08s,background .12s,color .12s,border-color .12s}
+.quick button:hover{border-color:var(--green)}
+.quick button:active,.quick button.pressed{transform:scale(.95);background:var(--surface2)}
+.quick button.selected{background:var(--green);color:#fff;border-color:var(--green);border-style:solid}
+/* composer */
+.composer{padding:14px 20px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.composer-row{display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;resize:none;min-height:52px;max-height:120px;background:var(--surface);color:var(--ink);line-height:1.4}
+.composer textarea:focus{outline:3px solid color-mix(in srgb, var(--brass) 35%, transparent);border-color:var(--brass)}
+.send{width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:.15s;font-size:20px}
+@media(prefers-color-scheme:dark){.send{background:#2f5c46}}
+.send:active,.send.pressed{transform:scale(.92)}
+.send:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.composer-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.textbtn{background:none;border:0;color:var(--ink);font-weight:700;cursor:pointer;padding:6px 8px;border-radius:8px}
+.textbtn:active{background:var(--surface2);transform:scale(.97)}
+/* below sections */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 10px;font-family:"Fraunces",serif;font-size:20px}
+.panel ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.panel li{margin:6px 0}
+.panel p{color:var(--muted);font-size:14.5px;margin:0}
+.reply-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--surface2)}
+.reply-card p{font-size:14px;color:var(--ink)}
+.smallbtn{margin-top:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:13px;transition:transform .08s,background .12s,color .12s}
+.smallbtn:hover{border-color:var(--green)}
+.smallbtn:active,.smallbtn.pressed{transform:scale(.95);background:var(--green);color:#fff;border-color:var(--green)}
+/* lead / brief form (Formspree) */
+.lead{margin-top:20px;background:var(--green);color:#eef4ee;border-radius:18px;padding:24px;box-shadow:var(--shadow);display:grid;grid-template-columns:.85fr 1.15fr;gap:24px}
+@media(prefers-color-scheme:dark){.lead{background:#1e3328}}
+@media(max-width:760px){.lead{grid-template-columns:1fr}}
+.lead h3{margin:0 0 8px;font-family:"Fraunces",serif;font-size:24px;line-height:1.15;color:#fff}
+.lead p{margin:0;color:#c4d4c6;font-size:14.5px}
+.lead form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.lead form{grid-template-columns:1fr}}
+.lead label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#bcd0be;display:block;margin-bottom:5px}
+.lead input,.lead select,.lead textarea{width:100%;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:11px 12px;line-height:1.4}
+.lead input::placeholder,.lead textarea::placeholder{color:#9db3a2}
+.lead select option{color:#171c19}
+.lead textarea{resize:vertical;min-height:74px}
+.lead .full{grid-column:1/-1}
+.lead .field.invalid input,.lead .field.invalid select,.lead .field.invalid textarea{border-color:#e88;box-shadow:0 0 0 3px rgba(238,136,136,.25)}
+.lead .err{display:none;font-size:12.5px;color:#ffb4b4;margin-top:4px;text-transform:none;letter-spacing:0;font-weight:600}
+.lead .field.invalid .err{display:block}
+.lead-submit{grid-column:1/-1;border:0;border-radius:999px;padding:13px 18px;font-weight:800;font-size:15px;background:#e9c46a;color:#231d08;transition:transform .08s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.lead-submit:active,.lead-submit.pressed{transform:scale(.97)}
+.lead-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.lead-submit .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(35,29,8,.35);border-top-color:#231d08;animation:sp .7s linear infinite;display:none}
+.lead-submit.sending .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lead-status{grid-column:1/-1;display:none;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+.lead-status.ok{display:block;background:rgba(233,196,106,.16);border:1px solid rgba(233,196,106,.5);color:#fdf3d0}
+.lead-status.bad{display:block;background:rgba(238,136,136,.14);border:1px solid rgba(238,136,136,.5);color:#ffd7d7}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topmeta">
+    <span><i class="dot"></i> Live demo — try asking a question below</span>
+    <span class="badge">DevRankly Concept Project · 06 / AI</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <h1>Meet Sage. The assistant that answers from <em>your own docs.</em></h1>
+      <p>This is a working demo for a small business — Fernwood Home Services. Sage answers customer questions using only the business's own policies, prices and hours, shows where each answer came from, and drafts replies when you need a human touch.</p>
+    </div>
+    <div class="hero-card">
+      <h3>Try asking Sage — tap one</h3>
+      <ul>
+        <li><button type="button" class="tryask" data-ask="What are your opening hours on Saturday?">What are your opening hours on Saturday?</button></li>
+        <li><button type="button" class="tryask" data-ask="How much is a deep clean for a 3-bed house?">How much is a deep clean for a 3-bed house?</button></li>
+        <li><button type="button" class="tryask" data-ask="What is your cancellation policy?">What is your cancellation policy?</button></li>
+        <li><button type="button" class="tryask" data-ask="Draft a polite reply to a late-payment follow-up">Draft a polite reply to a late-payment follow-up</button></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="app" aria-label="Sage AI assistant demo">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="side-head">
+        <div class="assistant">
+          <div class="avatar">S</div>
+          <div>
+            <h2>Sage Assistant</h2>
+            <p>Fernwood Home Services · Online</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h4>Knowledge base — 4 sources</h4>
+        <div class="searchbox">
+          <input id="docSearch" type="search" placeholder="Search docs…" aria-label="Search knowledge base">
+          <span aria-hidden="true" style="padding:8px">⌕</span>
+        </div>
+        <div id="docList" style="margin-top:12px"></div>
+        <p id="noDocs" style="display:none;font-size:13px;color:#b9c6bb;margin:8px 0 0">No document matches that search.</p>
+      </div>
+
+      <div class="side-section">
+        <h4>What Sage can do</h4>
+        <p style="margin:0;font-size:13.5px;color:#cbd8cd;line-height:1.6">Answer from docs, quote prices, explain policies, check availability windows, and draft customer replies. It never invents a price or policy that isn't in the sources above.</p>
+      </div>
+
+      <div class="usage">
+        <div class="usage-top"><span>Demo usage</span><span id="usageText">7 / 25 chats</span></div>
+        <div class="bar"><i id="usageBar" style="width:28%"></i></div>
+        <p>Free demo plan · Resets daily · <span id="usageLeft">18 chats left today</span></p>
+      </div>
+    </aside>
+
+    <!-- CHAT -->
+    <section class="chat">
+      <div class="chat-head">
+        <div>
+          <h3>Chat with Sage</h3>
+          <p>Answers are grounded in Fernwood's documents — not made up.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pill">Model: Sage v2 · Business</span>
+          <button class="textbtn" id="clearBtn" type="button">Clear chat</button>
+        </div>
+      </div>
+
+      <div class="quick" aria-label="Quick actions">
+        <button type="button" data-quick="Draft a polite reply to a customer asking for a refund">✎ Draft a reply</button>
+        <button type="button" data-quick="Summarise your cancellation and rescheduling policy in 2 lines">▤ Summarise a policy</button>
+        <button type="button" data-quick="What services do you offer and what do they cost?">◈ List services &amp; prices</button>
+        <button type="button" data-quick="How do I book and how far in advance should I book?">◷ Help me book</button>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite" aria-label="Conversation"></div>
+
+      <div class="suggest">
+        <div class="suggest-label" id="suggestLabel">Suggested for you</div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="composer">
+        <form id="chatForm">
+          <div class="composer-row">
+            <textarea id="input" rows="1" placeholder="Ask about hours, prices, booking, policies…" aria-label="Message Sage"></textarea>
+            <button class="send" id="sendBtn" type="submit" aria-label="Send message">➤</button>
+          </div>
+          <div class="composer-foot">
+            <span>Sage can make mistakes — prices &amp; policies are quoted from the docs listed on the left.</span>
+            <span>Enter to send · Shift+Enter for new line</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>Smart answers, with receipts</h3>
+      <p>Every factual answer shows its source document and a confidence level. If the answer isn't in the docs, Sage says so and offers to draft a message to a human — it doesn't guess.</p>
+      <div class="reply-card">
+        <p><strong>Example — when Sage doesn't know:</strong><br>“I couldn't find delivery areas in Fernwood's documents. I can draft a quick note to the team to confirm, or you can call 555-014-2280.”</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Suggested replies for the business</h3>
+      <p>For owners, Sage turns a rough situation into a ready-to-send reply. Tap one to load it in chat and customise it.</p>
+      <div id="replyList"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>What this demo does</h3>
+      <ul>
+        <li>Real chat flow with typing indicator and follow-up suggestions that change with context</li>
+        <li>Keyword-matched smart answers from a fixed knowledge base (no live AI model is called in this static demo)</li>
+        <li>Searchable source documents, usage limits, and clear / restart</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>What the production version adds</h3>
+      <ul>
+        <li>A real language model connected on the server — key never in the browser</li>
+        <li>Your actual documents, website and FAQs indexed for retrieval</li>
+        <li>Handover to a human, conversation history, and usage billing per plan</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="lead" aria-label="Start a project with DevRankly">
+    <div>
+      <h3>Want an assistant like Sage for your business?</h3>
+      <p>Drop your phone / WhatsApp number and DevRankly will reach out to you there. Your brief goes straight to devrankly1@gmail.com — no account, no obligation.</p>
+    </div>
+    <form id="leadForm" action="https://formspree.io/f/xgayoeww" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="New DevRankly brief — Sage AI demo">
+      <input type="hidden" name="source" value="Sage — AI Assistant Demo (ai-demo)">
+      <div class="field">
+        <label for="leadName">Your name *</label>
+        <input id="leadName" name="name" type="text" autocomplete="name" placeholder="e.g. Sarah Jones" required>
+        <span class="err">Please add your name.</span>
+      </div>
+      <div class="field">
+        <label for="leadPhone">Phone / WhatsApp *</label>
+        <input id="leadPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. +1 555 000 1234" required>
+        <span class="err">Please add a number DevRankly can reach you on.</span>
+      </div>
+      <div class="field">
+        <label for="leadType">What do you need?</label>
+        <select id="leadType" name="project_type">
+          <option>AI assistant / chatbot</option>
+          <option>Website</option>
+          <option>Booking system</option>
+          <option>Online store</option>
+          <option>Dashboard / SaaS</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="leadEmail">Email (optional)</label>
+        <input id="leadEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="field full">
+        <label for="leadMsg">About your project *</label>
+        <textarea id="leadMsg" name="message" placeholder="Tell us briefly what you'd like built…" required></textarea>
+        <span class="err">Please add a line or two about your project.</span>
+      </div>
+      <button class="lead-submit" id="leadSubmit" type="submit"><span class="spin" aria-hidden="true"></span><span id="leadSubmitText">Send brief to DevRankly</span></button>
+      <div class="lead-status" id="leadStatus" role="status"></div>
+    </form>
+  </section>
+
+  <footer>
+    <span><strong>Sage — AI Assistant Demo</strong> · Original concept built by DevRankly as a demo. Fernwood Home Services is a fictional business used to show the assistant working.</span>
+    <span>Demo 06 of 06</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'), tt;
+  function showToast(m){ toast.textContent=m; toast.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('show')},2400); }
+
+  /* ---------- Knowledge base ---------- */
+  var DOCS=[
+    {id:'hours', icon:'◷', title:'Opening Hours & Contact', desc:'Mon–Sat hours, phone & email', keywords:'hours open close saturday sunday when contact phone email call'},
+    {id:'pricing', icon:'◈', title:'Services & Pricing 2026', desc:'Deep clean, regular clean, move-out, laundry', keywords:'price cost pricing how much deep clean regular move laundry service'},
+    {id:'booking', icon:'▦', title:'Booking & Availability', desc:'How to book, lead time, areas covered', keywords:'book booking appointment schedule reserve availability advance'},
+    {id:'policy', icon:'▤', title:'Cancellation & Refund Policy', desc:'Cancel, reschedule, refund & guarantee', keywords:'cancel cancellation reschedule refund policy guarantee late'}
+  ];
+
+  var ANSWERS={
+    hours:{source:'Opening Hours & Contact', conf:'98% confident', follow:['How do I book a clean?','What services do you offer and what do they cost?','What is your cancellation policy?'],
+      html:'<p><strong>Fernwood is open:</strong></p><ul><li>Mon–Fri: 8:00am – 6:00pm</li><li>Saturday: 9:00am – 4:00pm</li><li>Sunday: Closed</li></ul><p style="margin-top:8px">Phone: <strong>555-014-2280</strong> · Email: hello@fernwood.example</p>'},
+    pricing:{source:'Services & Pricing 2026', conf:'96% confident', follow:['How do I book a clean?','Do you offer a satisfaction guarantee?','What are your opening hours?'],
+      html:'<p><strong>Current prices (2026):</strong></p><ul><li>Regular clean — from <strong>$95</strong> (2-bed) / $125 (3-bed)</li><li>Deep clean — from <strong>$180</strong> (2-bed) / $240 (3-bed)</li><li>Move-out clean — from <strong>$260</strong></li><li>Laundry &amp; ironing add-on — <strong>$35</strong></li></ul><p style="margin-top:8px">Final quote is confirmed after a quick home details check — no hidden fees.</p>'},
+    deepclean:{source:'Services & Pricing 2026', conf:'96% confident', follow:['How do I book a deep clean?','What is included in a deep clean?','What is your cancellation policy?'],
+      html:'<p>A <strong>deep clean for a 3-bed house starts at $240</strong>. It includes kitchens and bathrooms descaled, inside appliances, skirting boards, and internal windows.</p><p>Most deep cleans take 4–5 hours with a team of two.</p>'},
+    booking:{source:'Booking & Availability', conf:'97% confident', follow:['What does a regular clean cost?','What is your cancellation policy?','What areas do you cover?'],
+      html:'<p>You can book in three ways: <strong>online, by phone (555-014-2280), or by replying to this chat</strong>.</p><ul><li>Book at least <strong>48 hours</strong> in advance for regular cleans</li><li>Deep &amp; move-out cleans: <strong>5 days</strong> notice preferred</li><li>You\'ll get a confirmation and a reminder the day before</li></ul>'},
+    policy:{source:'Cancellation & Refund Policy', conf:'98% confident', follow:['How do I reschedule instead of cancelling?','Do you offer a satisfaction guarantee?','How do I book again?'],
+      html:'<p><strong>Cancellation &amp; rescheduling:</strong></p><ul><li>Free cancellation or reschedule up to <strong>24 hours</strong> before your appointment</li><li>Inside 24 hours: a <strong>$40</strong> late fee applies</li><li>If we ever need to cancel, you get priority rebooking and 20% off</li></ul><p style="margin-top:8px"><strong>Refunds</strong> are issued to the original payment method within 5 business days.</p>'},
+    guarantee:{source:'Cancellation & Refund Policy', conf:'95% confident', follow:['What is your cancellation policy?','How do I book a clean?','What services do you offer?'],
+      html:'<p>Yes — every clean comes with a <strong>24-hour satisfaction guarantee</strong>. If something was missed, tell Fernwood within 24 hours and the team returns to re-clean that area free of charge.</p>'},
+    services:{source:'Services & Pricing 2026', conf:'96% confident', follow:['How much is a deep clean for a 3-bed house?','How do I book?','What are your opening hours on Saturday?'],
+      html:'<p>Fernwood offers four services:</p><ul><li><strong>Regular clean</strong> — weekly / fortnightly upkeep</li><li><strong>Deep clean</strong> — top-to-bottom reset</li><li><strong>Move-out clean</strong> — for end-of-tenancy</li><li><strong>Laundry &amp; ironing</strong> — as an add-on</li></ul><p style="margin-top:8px">Want a price for your home size? Tell me bedrooms and bathrooms.</p>'},
+    contact:{source:'Opening Hours & Contact', conf:'98% confident', follow:['What are your opening hours?','How do I book a clean?'],
+      html:'<p>You can reach Fernwood at <strong>555-014-2280</strong> or <strong>hello@fernwood.example</strong>. The team replies within one business day, usually much faster during opening hours.</p>'},
+    greeting:{source:null, conf:null, follow:['What are your opening hours?','What services do you offer and what do they cost?','How do I book a clean?'],
+      html:'<p>Hello — I\'m Sage, Fernwood\'s assistant. I can help with hours, prices, booking and policies. What would you like to know?</p>'},
+    fallback:{source:null, conf:'Low confidence', follow:['What services do you offer and what do they cost?','What are your opening hours?','Draft a message to the Fernwood team'],
+      html:'<p>I couldn\'t find that in Fernwood\'s documents, so I won\'t guess. I can draft a quick note to the team to confirm, or you can call <strong>555-014-2280</strong> during opening hours.</p><p>Try asking me about <strong>prices, hours, booking, or the cancellation policy</strong> — those I can answer directly from the docs.</p>'}
+  };
+
+  function pickAnswer(q){
+    var s=q.toLowerCase();
+    if(/\b(hi|hello|hey)\b/.test(s) && s.length<30) return ANSWERS.greeting;
+    if(s.indexOf('deep clean')>-1 && (s.indexOf('3-bed')>-1||s.indexOf('3 bed')>-1||s.indexOf('three')>-1)) return ANSWERS.deepclean;
+    if(s.indexOf('guarantee')>-1||s.indexOf('not happy')>-1||s.indexOf('missed')>-1) return ANSWERS.guarantee;
+    if(s.indexOf('summar')>-1 && s.indexOf('cancel')>-1) return {source:'Cancellation & Refund Policy',conf:'97% confident',follow:['What is the full cancellation policy?','How do I reschedule?'],html:'<p><strong>Summary:</strong> Cancel or reschedule free up to 24 hours before your visit; inside 24 hours a $40 fee applies. Refunds go back to your original payment method within 5 business days.</p>'};
+    if(s.indexOf('draft')>-1||s.indexOf('reply')>-1||s.indexOf('write')>-1){
+      var isRefund=s.indexOf('refund')>-1;
+      var isLate=s.indexOf('late')>-1||s.indexOf('payment')>-1;
+      var draft=isRefund
+        ? '“Hi [Name], thank you for getting in touch — I\'m sorry the clean wasn\'t right. I\'ve arranged a full review and, if approved, your refund will return to your original payment method within 5 business days. I\'ll update you by tomorrow. — Fernwood Team”'
+        : isLate
+        ? '“Hi [Name], a friendly follow-up on invoice [number] which was due on [date]. If you\'ve already paid, please ignore this. Otherwise you can settle it via the link in the original invoice — and let me know if you need anything. Thank you, Fernwood Team”'
+        : '“Hi [Name], thank you for your message. We\'d be happy to help — could you share your preferred date and home size, and we\'ll confirm your quote and availability right away? — Fernwood Team”';
+      return {source:'Drafted by Sage — review before sending',conf:null,follow:['Make that draft shorter','What is your refund policy?','What are your opening hours?'],html:'<p>Here\'s a ready-to-send draft — replace the brackets, then copy it:</p><p style="background:rgba(0,0,0,.04);padding:10px 12px;border-radius:10px">'+draft+'</p>'};
+    }
+    if(s.indexOf('shorter')>-1) return {source:'Drafted by Sage',conf:null,follow:['Draft a reply about a refund','What services do you offer?'],html:'<p>Shorter version:</p><p style="background:rgba(0,0,0,.04);padding:10px 12px;border-radius:10px">“Hi [Name] — thanks for flagging this. We\'re on it and will update you by tomorrow. — Fernwood”</p>'};
+    if(s.indexOf('hour')>-1||s.indexOf('open')>-1||s.indexOf('close')>-1||s.indexOf('saturday')>-1||s.indexOf('sunday')>-1) return ANSWERS.hours;
+    if(s.indexOf('cancel')>-1||s.indexOf('reschedul')>-1||s.indexOf('refund')>-1||s.indexOf('policy')>-1) return ANSWERS.policy;
+    if(s.indexOf('book')>-1||s.indexOf('appointment')>-1||s.indexOf('advance')>-1||s.indexOf('availab')>-1) return ANSWERS.booking;
+    if(s.indexOf('contact')>-1||s.indexOf('phone')>-1||s.indexOf('email')>-1||s.indexOf('call')>-1) return ANSWERS.contact;
+    if(s.indexOf('price')>-1||s.indexOf('cost')>-1||s.indexOf('how much')>-1||s.indexOf('service')>-1||s.indexOf('offer')>-1) return (s.indexOf('service')>-1 && s.indexOf('cost')===-1 && s.indexOf('price')===-1 && s.indexOf('how much')===-1) ? ANSWERS.services : ANSWERS.pricing;
+    if(s.indexOf('area')>-1||s.indexOf('cover')>-1||s.indexOf('deliver')>-1) return ANSWERS.fallback;
+    return ANSWERS.fallback;
+  }
+
+  /* ---------- Docs UI ---------- */
+  var docList=document.getElementById('docList');
+  var activeDocId=null;
+  function renderDocs(filter){
+    docList.innerHTML='';
+    var visible=0;
+    DOCS.forEach(function(d){
+      if(filter && (d.title+' '+d.desc+' '+d.keywords).toLowerCase().indexOf(filter.toLowerCase())===-1) return;
+      visible++;
+      var b=document.createElement('button');
+      b.type='button'; b.className='doc'+(d.id===activeDocId?' active':''); b.dataset.id=d.id;
+      b.innerHTML='<span class="doc-icon">'+d.icon+'</span><span><b>'+d.title+'</b><span>'+d.desc+'</span></span>';
+      b.addEventListener('click',function(){
+        activeDocId=d.id;
+        docList.querySelectorAll('.doc').forEach(function(x){x.classList.remove('active')});
+        b.classList.add('active');
+        var prompts={hours:'What are your opening hours and how can I contact you?',pricing:'What services do you offer and what do they cost?',booking:'How do I book and how far in advance should I book?',policy:'What is your cancellation and refund policy?'};
+        ask(prompts[d.id]||d.title);
+      });
+      docList.appendChild(b);
+    });
+    document.getElementById('noDocs').style.display=visible?'none':'block';
+  }
+  renderDocs('');
+  document.getElementById('docSearch').addEventListener('input',function(e){ renderDocs(e.target.value.trim()); });
+
+  /* ---------- Suggested replies ---------- */
+  var REPLIES=[
+    {label:'Late arrival apology', text:'Draft a polite apology reply for arriving late to a clean'},
+    {label:'Quote follow-up', text:'Draft a friendly follow-up reply for a customer who asked for a quote yesterday'},
+    {label:'Thank-you after a clean', text:'Draft a short thank-you reply to a happy customer after a clean'}
+  ];
+  var replyList=document.getElementById('replyList');
+  REPLIES.forEach(function(r){
+    var d=document.createElement('div');
+    d.innerHTML='<button type="button" class="smallbtn">'+r.label+' → Use in chat</button>';
+    d.querySelector('button').addEventListener('click',function(){ ask(r.text,true); });
+    replyList.appendChild(d);
+  });
+
+  /* ---------- Chat ---------- */
+  var messagesEl=document.getElementById('messages');
+  var chipsEl=document.getElementById('chips');
+  var input=document.getElementById('input');
+  var used=7, total=25;
+
+  function updateUsage(){
+    document.getElementById('usageText').textContent=used+' / '+total+' chats';
+    document.getElementById('usageBar').style.width=Math.round(used/total*100)+'%';
+    document.getElementById('usageLeft').textContent=(total-used)+' chats left today';
+  }
+  function addMsg(role, html, meta){
+    var wrap=document.createElement('div'); wrap.className='msg '+role;
+    wrap.innerHTML='<div class="msg-avatar">'+(role==='ai'?'S':'You'.slice(0,1))+'</div><div class="bubble">'+html+(meta?'<div class="source"><span>Source: '+meta.source+'</span>'+(meta.conf?'<span class="conf">'+meta.conf+'</span>':'')+'</div>':'')+'</div>';
+    if(role==='user'){ wrap.querySelector('.msg-avatar').textContent='Y'; }
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop=messagesEl.scrollHeight;
+    return wrap;
+  }
+  function setChips(list){
+    chipsEl.innerHTML='';
+    (list||[]).forEach(function(text){
+      var c=document.createElement('button'); c.type='button'; c.className='chip'; c.textContent=text;
+      c.addEventListener('click',function(){
+        chipsEl.querySelectorAll('.chip').forEach(function(x){x.classList.remove('selected')});
+        c.classList.add('selected');
+        ask(text); /* immediate — no artificial delay */
+      });
+      chipsEl.appendChild(c);
+    });
+  }
+  function bringChatIntoView(){
+    var app=document.querySelector('.app');
+    if(!app) return;
+    var r=app.getBoundingClientRect();
+    if(r.top<-40 || r.bottom>window.innerHeight+40){
+      app.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  }
+  function ask(text,scrollToChat){
+    var q=(text||'').trim(); if(!q) return;
+    if(used>=total){ showToast('Demo limit reached for today — clear the chat to restart the demo.'); if(scrollToChat) bringChatIntoView(); return; }
+    if(scrollToChat) bringChatIntoView();
+    addMsg('user','<p>'+q.replace(/</g,'&lt;')+'</p>');
+    input.value=''; input.style.height='auto';
+    used++; updateUsage();
+    var typing=addMsg('ai','<span class="typing"><i></i><i></i><i></i></span>');
+    var ans=pickAnswer(q);
+    setTimeout(function(){
+      typing.querySelector('.bubble').innerHTML=ans.html+(ans.source?'<div class="source"><span>Source: '+ans.source+'</span>'+(ans.conf?'<span class="conf">'+ans.conf+'</span>':'')+'</div>':'');
+      messagesEl.scrollTop=messagesEl.scrollHeight;
+      setChips(ans.follow);
+      document.getElementById('suggestLabel').textContent='Follow up';
+    }, 550+Math.random()*350);
+  }
+
+  // Welcome
+  addMsg('ai','<p>Hi, I\'m <strong>Sage</strong> — Fernwood Home Services\' assistant. I answer from the business\'s own documents, so prices and policies I quote are the real ones on file.</p><p>Ask me about <strong>hours, prices, booking, or cancellations</strong> — or tap a suggestion below.</p>',{source:'Knowledge base · 4 documents loaded',conf:'Ready'});
+  setChips(['What are your opening hours on Saturday?','How much is a deep clean for a 3-bed house?','What is your cancellation policy?','How do I book a clean?']);
+  updateUsage();
+
+  document.getElementById('chatForm').addEventListener('submit',function(e){ e.preventDefault(); ask(input.value); });
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ask(input.value); } });
+  input.addEventListener('input',function(){ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,120)+'px'; });
+
+  document.querySelectorAll('[data-quick]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-quick]').forEach(function(x){x.classList.remove('selected')});
+      b.classList.add('selected');
+      ask(b.getAttribute('data-quick'));
+    });
+  });
+  document.querySelectorAll('[data-ask]').forEach(function(b){
+    b.addEventListener('click',function(){ ask(b.getAttribute('data-ask'),true); });
+  });
+  /* Instant pressed feedback for EVERY button — delegated, so chips, docs and
+     reply buttons created later (after answers, searches, clears) get it too. */
+  document.addEventListener('pointerdown',function(e){
+    var b=e.target.closest('button'); if(b) b.classList.add('pressed');
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    document.addEventListener(ev,function(e){
+      var b=e.target.closest&&e.target.closest('button'); if(b) b.classList.remove('pressed');
+    },true);
+  });
+  window.addEventListener('blur',function(){ document.querySelectorAll('button.pressed').forEach(function(b){b.classList.remove('pressed')}); });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    messagesEl.innerHTML=''; used=7; updateUsage();
+    addMsg('ai','<p>Chat cleared. I\'m Sage — ask me about Fernwood\'s hours, prices, booking or policies whenever you\'re ready.</p>',{source:'Knowledge base · 4 documents loaded',conf:'Ready'});
+    setChips(['What are your opening hours on Saturday?','What services do you offer and what do they cost?','How do I book a clean?']);
+    document.getElementById('suggestLabel').textContent='Suggested for you';
+    showToast('Chat cleared — demo usage reset.');
+  });
+
+  /* ---------- Lead form → Formspree (devrankly1@gmail.com) ---------- */
+  var leadForm=document.getElementById('leadForm');
+  var leadStatus=document.getElementById('leadStatus');
+  var leadSubmit=document.getElementById('leadSubmit');
+  var leadSubmitText=document.getElementById('leadSubmitText');
+  function markField(inputEl){
+    var f=inputEl.closest('.field'); if(!f) return true;
+    var bad=!inputEl.value.trim();
+    f.classList.toggle('invalid',bad);
+    return !bad;
+  }
+  ['leadName','leadPhone','leadMsg'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener('input',function(){ el.closest('.field').classList.remove('invalid'); });
+    el.addEventListener('blur',function(){ markField(el); });
+  });
+  leadForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var nameEl=document.getElementById('leadName'), phoneEl=document.getElementById('leadPhone'), msgEl=document.getElementById('leadMsg');
+    var ok=markField(nameEl)&markField(phoneEl)&markField(msgEl);
+    leadStatus.className='lead-status'; leadStatus.textContent='';
+    if(!ok){ showToast('Please complete the highlighted fields.'); return; }
+    leadSubmit.disabled=true; leadSubmit.classList.add('sending'); leadSubmitText.textContent='Sending…';
+    fetch('https://formspree.io/f/xgayoeww',{
+      method:'POST',
+      body:new FormData(leadForm),
+      headers:{'Accept':'application/json'}
+    }).then(function(res){
+      leadSubmit.classList.remove('sending'); leadSubmitText.textContent='Send brief to DevRankly';
+      if(res.ok){
+        leadSubmit.disabled=false;
+        leadForm.reset();
+        leadStatus.className='lead-status ok';
+        leadStatus.textContent='Thank you — your brief is on its way to DevRankly. We\u2019ll reach out on the phone / WhatsApp number you gave.';
+        showToast('Brief sent — DevRankly will reach out on your number.');
+      }else{
+        leadSubmit.disabled=false;
+        leadStatus.className='lead-status bad';
+        leadStatus.textContent='That didn\u2019t send. Please check your connection and try again — nothing was lost, your text is still in the form.';
+      }
+    }).catch(function(){
+      leadSubmit.disabled=false; leadSubmit.classList.remove('sending'); leadSubmitText.textContent='Send brief to DevRankly';
+      leadStatus.className='lead-status bad';
+      leadStatus.textContent='That didn\u2019t send. Please check your connection and try again — nothing was lost, your text is still in the form.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
